@@ -1,0 +1,7 @@
+/// Navi den class
+Navigator.push(
+    context,
+    MaterialPageRoute(
+    builder: (context) => ,
+    ),
+);
