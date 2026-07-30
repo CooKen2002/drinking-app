@@ -42,7 +42,8 @@ class _RussianRouletteState extends State<RussianRoulette>
   // ----- trạng thái game -----
   GamePhase phase = GamePhase.setup;
   late List<bool> chambers; // 6 buồng đạn, true = có đạn
-  late List<int> bulletPositions; // vị trí (0-5) của từng viên đạn, theo thứ tự nhét vào
+  late List<int>
+  bulletPositions; // vị trí (0-5) của từng viên đạn, theo thứ tự nhét vào
   int currentChamber = 0; // buồng đang ở nòng súng
   int currentTurn = 0; // số lần đã bắn (0-based)
   List<String> log = []; // lịch sử "Lượt 1: An toàn", v.v.
@@ -113,7 +114,9 @@ class _RussianRouletteState extends State<RussianRoulette>
 
     // 1) nhét từng viên đạn một, đúng bằng số lượng đã chọn
     _loadCylinderCtrl.reset();
-    _loadCylinderCtrl.duration = Duration(milliseconds: 450 * bulletCount + 200);
+    _loadCylinderCtrl.duration = Duration(
+      milliseconds: 450 * bulletCount + 200,
+    );
     await _loadCylinderCtrl.forward();
 
     // 2) đóng nắp che ổ đạn lại (không còn thấy đạn ở đâu nữa)
@@ -146,10 +149,10 @@ class _RussianRouletteState extends State<RussianRoulette>
     try {
       await _sfx.stop();
       await _sfx.play(
-        AssetSource(isBang ? 'sounds/bang.mp3' : 'sounds/click.mp3'),
+        AssetSource(isBang ? 'sounds/pistol-bang.mp3' : 'sounds/pistol-click.mp3'),
       );
-    } catch (_) {
-      // Nếu chưa có file âm thanh trong assets, fallback rung/click hệ thống
+    } catch (e) {
+      debugPrint('LỖI PHÁT ÂM THANH: $e');
       if (isBang) {
         HapticFeedback.heavyImpact();
       } else {
@@ -160,7 +163,9 @@ class _RussianRouletteState extends State<RussianRoulette>
 
     setState(() {
       lastShotWasBang = isBang;
-      log.add('Lượt ${currentTurn + 1}: ${isBang ? "BÙM! Trúng đạn." : "An toàn (cạch)."}');
+      log.add(
+        'Lượt ${currentTurn + 1}: ${isBang ? "BÙM! Trúng đạn." : "An toàn (cạch)."}',
+      );
       currentChamber = (currentChamber + 1) % 6;
       currentTurn++;
     });
@@ -227,7 +232,9 @@ class _RussianRouletteState extends State<RussianRoulette>
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E2024),
         title: const Text('Chơi lại từ đầu?'),
-        content: const Text('Ván chơi hiện tại sẽ bị hủy và quay về màn hình nhập liệu.'),
+        content: const Text(
+          'Ván chơi hiện tại sẽ bị hủy và quay về màn hình nhập liệu.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -318,7 +325,10 @@ class _RussianRouletteState extends State<RussianRoulette>
               child: Text(
                 '$value',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             IconButton(
@@ -338,8 +348,12 @@ class _RussianRouletteState extends State<RussianRoulette>
   Widget _buildLoadingAnim() {
     return Center(
       child: AnimatedBuilder(
-        animation: Listenable.merge(
-            [_loadCylinderCtrl, _coverCtrl, _spinCtrl, _raiseCtrl]),
+        animation: Listenable.merge([
+          _loadCylinderCtrl,
+          _coverCtrl,
+          _spinCtrl,
+          _raiseCtrl,
+        ]),
         builder: (context, _) {
           final loadT = _loadCylinderCtrl.value;
           final coverT = _coverCtrl.value;
@@ -358,8 +372,10 @@ class _RussianRouletteState extends State<RussianRoulette>
 
           if (loadT < 1) {
             // GIAI ĐOẠN 1: nhét từng viên đạn một, đúng bằng số lượng đã chọn
-            final insertedCount =
-                (loadT * bulletCount).floor().clamp(0, bulletCount);
+            final insertedCount = (loadT * bulletCount).floor().clamp(
+              0,
+              bulletCount,
+            );
             visibleChambers = bulletPositions.take(insertedCount).toSet();
             lidProgress = 0;
             showLid = false;
@@ -376,7 +392,8 @@ class _RussianRouletteState extends State<RussianRoulette>
             // GIAI ĐOẠN 3: quay nòng thật nhanh, ổ đạn đã bị che kín
             visibleChambers = const {};
             lidProgress = 1;
-            showLid = false; // đã đóng hẳn, cả ổ đạn coi như kín, không cần vẽ nắp riêng
+            showLid =
+                false; // đã đóng hẳn, cả ổ đạn coi như kín, không cần vẽ nắp riêng
             spinAngle = Curves.decelerate.transform(spinT) * 20 * pi;
             status = 'Đang quay nòng súng...';
           } else {
@@ -422,7 +439,9 @@ class _RussianRouletteState extends State<RussianRoulette>
   Widget _buildPlaying() {
     final flashColor = lastShotWasBang == null
         ? Colors.transparent
-        : (lastShotWasBang! ? Colors.red.withOpacity(0.35) : Colors.green.withOpacity(0.25));
+        : (lastShotWasBang!
+              ? Colors.red.withOpacity(0.35)
+              : Colors.green.withOpacity(0.25));
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -460,7 +479,8 @@ class _RussianRouletteState extends State<RussianRoulette>
                         visibleChambers: const {},
                         showLid: false,
                         lidProgress: 1,
-                        muzzleFlash: t > 0 && t < 0.6 && lastShotWasBang == true,
+                        muzzleFlash:
+                            t > 0 && t < 0.6 && lastShotWasBang == true,
                       ),
                     );
                   },
@@ -475,7 +495,9 @@ class _RussianRouletteState extends State<RussianRoulette>
                   style: TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.bold,
-                    color: lastShotWasBang! ? Colors.redAccent : Colors.greenAccent,
+                    color: lastShotWasBang!
+                        ? Colors.redAccent
+                        : Colors.greenAccent,
                   ),
                 ),
               )
@@ -520,16 +542,20 @@ class _RussianRouletteState extends State<RussianRoulette>
               child: SingleChildScrollView(
                 child: Column(
                   children: log
-                      .map((l) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
-                              l,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: l.contains('BÙM') ? Colors.redAccent : Colors.greenAccent,
-                              ),
+                      .map(
+                        (l) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            l,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: l.contains('BÙM')
+                                  ? Colors.redAccent
+                                  : Colors.greenAccent,
                             ),
-                          ))
+                          ),
+                        ),
+                      )
                       .toList(),
                 ),
               ),
@@ -561,7 +587,8 @@ class _RussianRouletteState extends State<RussianRoulette>
 class _Revolver extends StatelessWidget {
   final double cylinderAngle;
   final List<bool> chambers;
-  final Set<int> visibleChambers; // những buồng đạn đang được hiển thị (chưa bị che)
+  final Set<int>
+  visibleChambers; // những buồng đạn đang được hiển thị (chưa bị che)
   final bool showLid; // có đang vẽ nắp trượt che ổ đạn hay không
   final double lidProgress; // 0 = nắp còn mở, 1 = nắp đã đóng kín
   final bool muzzleFlash;
@@ -659,9 +686,15 @@ class _RevolverPainter extends CustomPainter {
       }
       canvas.drawPath(
         flashPath,
-        flashPaint..strokeWidth = 4..style = PaintingStyle.stroke,
+        flashPaint
+          ..strokeWidth = 4
+          ..style = PaintingStyle.stroke,
       );
-      canvas.drawCircle(Offset(fx, fy), 10, Paint()..color = Colors.yellowAccent);
+      canvas.drawCircle(
+        Offset(fx, fy),
+        10,
+        Paint()..color = Colors.yellowAccent,
+      );
     }
 
     // --- Ổ đạn (cylinder) ---
@@ -671,10 +704,14 @@ class _RevolverPainter extends CustomPainter {
     canvas.translate(-center.dx, -center.dy);
 
     canvas.drawCircle(center, 42, metalPaint);
-    canvas.drawCircle(center, 42, Paint()
-      ..color = Colors.black45
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2);
+    canvas.drawCircle(
+      center,
+      42,
+      Paint()
+        ..color = Colors.black45
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
 
     for (int i = 0; i < 6; i++) {
       final ang = i * pi / 3;

@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="drinking_application"
+        android:label="Thanh Hóa"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
